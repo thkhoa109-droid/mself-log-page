@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Register</title>
+
+<style>
+body{
+font-family:Arial;
+background:#1e3c72;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+}
+
+.box{
+background:#00000070;
+padding:40px;
+border-radius:10px;
+width:300px;
+text-align:center;
+}
+
+input,button{
+width:100%;
+padding:10px;
+margin-top:10px;
+border:none;
+border-radius:6px;
+}
+
+button{
+background:#00c6ff;
+color:white;
+cursor:pointer;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>Register</h2>
+
+<input id="email" placeholder="Email">
+
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="register()">Create Account</button>
+
+</div>
+
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+
+import { getAuth, createUserWithEmailAndPassword }
+from "https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js";
+
+
+const firebaseConfig = {
+
+apiKey: "AIzaSyCG-JVLFtkC9MAHgYNyJJex5BRAHYPIVRc",
+
+authDomain: "signinreal-9b395.firebaseapp.com",
+
+projectId: "signinreal-9b395",
+
+storageBucket: "signinreal-9b395.firebasestorage.app",
+
+messagingSenderId: "790367508711",
+
+appId: "1:790367508711:web:8e7dca85f995025fe9aa42",
+
+measurementId: "G-ZQV228JFWF"
+
+};
+
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+
+window.register = function(){
+
+let email = document.getElementById("email").value;
+
+let password = document.getElementById("password").value;
+
+
+createUserWithEmailAndPassword(auth,email,password)
+
+.then((userCredential)=>{
+
+alert("Đăng ký thành công!");
+
+window.location="/signin";
+
+})
+
+.catch((error)=>{
+
+alert(error.message);
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
