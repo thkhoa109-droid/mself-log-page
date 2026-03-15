@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <title>Register</title>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
 
 <style>
 body{
@@ -19,7 +21,7 @@ color:white;
 background:#00000070;
 padding:40px;
 border-radius:10px;
-width:300px;
+width:320px;
 text-align:center;
 }
 
@@ -37,7 +39,6 @@ color:white;
 cursor:pointer;
 }
 </style>
-
 </head>
 
 <body>
@@ -46,11 +47,15 @@ cursor:pointer;
 
 <h2>Register</h2>
 
+<input id="username" placeholder="Tên tài khoản">
+
 <input id="email" placeholder="Email">
 
 <input id="password" type="password" placeholder="Password">
+<div class="g-recaptcha" data-sitekey="SITE_KEY_CUA_BAN"></div>
+<button onclick="sendOTP()">Send OTP</button>
 
-<button onclick="register()">Create Account</button>
+<div id="otpArea"></div>
 
 </div>
 
@@ -59,9 +64,87 @@ cursor:pointer;
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
 
-import { getAuth, createUserWithEmailAndPassword }
-from "https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js";
+import { 
+getAuth,
+createUserWithEmailAndPassword,
+updateProfile
+} from "https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js";
 
+/* ===== EMAILJS ===== */
+
+emailjs.init("jZNFpiP6_5wtr0yql");
+
+const SERVICE_ID = "service_qqug51j";
+const TEMPLATE_ID = "template_skla7hm";
+
+
+let generatedOTP;
+
+/* tạo OTP */
+
+function generateOTP(){
+return Math.floor(100000 + Math.random() * 900000).toString();
+}
+
+/* gửi OTP */
+
+window.sendOTP = function(){
+let captcha = grecaptcha.getResponse();
+
+if(captcha.length === 0){
+alert("Vui lòng xác nhận I'm not a robot");
+return;
+}
+let email = document.getElementById("email").value;
+
+generatedOTP = generateOTP();
+
+emailjs.send(SERVICE_ID,TEMPLATE_ID,{
+
+to_email: email,
+otp_code: generatedOTP
+
+}).then(()=>{
+
+alert("OTP đã gửi tới email!");
+showOTPInput();
+
+});
+
+}
+
+/* hiện ô nhập OTP */
+
+function showOTPInput(){
+
+const area = document.getElementById("otpArea");
+
+area.innerHTML = `
+<input id="otpInput" placeholder="Nhập OTP">
+<button onclick="verifyOTP()">Verify OTP</button>
+`;
+
+}
+
+/* kiểm tra OTP */
+
+window.verifyOTP = function(){
+
+let input = document.getElementById("otpInput").value;
+
+if(input === generatedOTP){
+
+registerAccount();
+
+}else{
+
+alert("OTP sai!");
+
+}
+
+}
+
+/* ===== FIREBASE ===== */
 
 const firebaseConfig = {
 
@@ -81,26 +164,33 @@ measurementId: "G-ZQV228JFWF"
 
 };
 
-
 const app = initializeApp(firebaseConfig);
 
 const auth = getAuth(app);
 
+/* tạo tài khoản */
 
-window.register = function(){
+function registerAccount(){
+
+let username = document.getElementById("username").value;
 
 let email = document.getElementById("email").value;
 
 let password = document.getElementById("password").value;
 
-
 createUserWithEmailAndPassword(auth,email,password)
 
 .then((userCredential)=>{
 
-alert("Đăng ký thành công!");
+let user = userCredential.user;
 
-window.location="/signin";
+/* lưu username */
+
+updateProfile(user,{
+displayName: username
+});
+
+alert("Tạo tài khoản thành công!");
 
 })
 
